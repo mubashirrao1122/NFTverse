@@ -1,0 +1,118 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nftverse-backend
+  labels:
+    app: nftverse-backend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: nftverse-backend
+  template:
+    metadata:
+      labels:
+        app: nftverse-backend
+    spec:
+      containers:
+      - name: nftverse-backend
+        image: nftverse-backend:latest
+        ports:
+        - containerPort: 3000
+        env:
+        - name: NODE_ENV
+          value: "production"
+        - name: PORT
+          value: "3000"
+        - name: MONGODB_URI
+          valueFrom:
+            secretKeyRef:
+              name: nftverse-secrets
+              key: mongodb-uri
+        - name: SOLANA_RPC_URL
+          valueFrom:
+            secretKeyRef:
+              name: nftverse-secrets
+              key: solana-rpc-url
+        - name: REDIS_URL
+          valueFrom:
+            secretKeyRef:
+              name: nftverse-secrets
+              key: redis-url
+        - name: JWT_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: nftverse-secrets
+              key: jwt-secret
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nftverse-backend-service
+  labels:
+    app: nftverse-backend
+spec:
+  selector:
+    app: nftverse-backend
+  ports:
+  - name: http
+    port: 80
+    targetPort: 3000
+    protocol: TCP
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: nftverse-secrets
+type: Opaque
+stringData:
+  mongodb-uri: "mongodb://localhost:27017/nftverse"
+  solana-rpc-url: "https://api.mainnet-beta.solana.com"
+  redis-url: "redis://localhost:6379"
+  jwt-secret: "your-super-secret-jwt-key-change-this"
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nftverse-backend-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/rate-limit-rps: "100"
+    nginx.ingress.kubernetes.io/cors-allow-methods: "GET, POST, PUT, DELETE, OPTIONS"
+    nginx.ingress.kubernetes.io/cors-allow-headers: "Authorization, Content-Type"
+spec:
+  rules:
+  - host: api.nftverse.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: nftverse-backend-service
+            port:
+              number: 80
+  tls:
+  - hosts:
+    - api.nftverse.com
+    secretName: nftverse-tls-secret

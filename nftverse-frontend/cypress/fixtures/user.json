@@ -1,0 +1,61 @@
+{
+  "publicKey": "user-public-key-123",
+  "name": "Test User",
+  "bio": "NFT collector and enthusiast",
+  "avatar": "https://picsum.photos/150/150?random=user",
+  "verified": false,
+  "joined": "2023-06-15T10:00:00Z",
+  "stats": {
+    "nftsOwned": 45,
+    "nftsListed": 3,
+    "totalVolume": 12.5,
+    "followers": 234,
+    "following": 189
+  },
+  "ownedNFTs": [
+    {
+      "id": "user-nft-1",
+      "mint": "user-mint-1",
+      "name": "My Cool Cat #123",
+      "image": "https://picsum.photos/300/300?random=user1",
+      "collection": "Cool Cats",
+      "price": {
+        "amount": 2.0,
+        "currency": "SOL"
+      },
+      "status": "not-for-sale"
+    },
+    {
+      "id": "user-nft-2",
+      "mint": "user-mint-2",
+      "name": "Space Pup #456",
+      "image": "https://picsum.photos/300/300?random=user2",
+      "collection": "Space Dogs",
+      "price": {
+        "amount": 1.5,
+        "currency": "SOL"
+      },
+      "status": "listed"
+    }
+  ],
+  "activities": [
+    {
+      "id": "activity-1",
+      "type": "purchase",
+      "nft": "My Cool Cat #123",
+      "amount": 1.8,
+      "currency": "SOL",
+      "date": "2024-01-10T14:30:00Z",
+      "transactionId": "tx-purchase-123"
+    },
+    {
+      "id": "activity-2",
+      "type": "listing",
+      "nft": "Space Pup #456",
+      "amount": 1.5,
+      "currency": "SOL",
+      "date": "2024-01-12T09:15:00Z",
+      "transactionId": "tx-listing-456"
+    }
+  ]
+}

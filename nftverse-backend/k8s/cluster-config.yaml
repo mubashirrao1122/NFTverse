@@ -1,0 +1,114 @@
+# AWS EKS Cluster Configuration
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: nftverse-cluster
+  region: us-east-1
+  version: "1.28"
+
+# VPC Configuration
+vpc:
+  cidr: "10.0.0.0/16"
+  nat:
+    gateway: Single
+  clusterEndpoints:
+    publicAccess: true
+    privateAccess: true
+  publicAccessCIDRs: ["0.0.0.0/0"]
+
+# IAM Configuration
+iam:
+  withOIDC: true
+  serviceAccounts:
+  - metadata:
+      name: aws-load-balancer-controller
+      namespace: kube-system
+    wellKnownPolicies:
+      awsLoadBalancerController: true
+  - metadata:
+      name: cluster-autoscaler
+      namespace: kube-system
+    wellKnownPolicies:
+      autoScaling: true
+  - metadata:
+      name: cert-manager
+      namespace: cert-manager
+    wellKnownPolicies:
+      certManager: true
+
+# Node Groups
+nodeGroups:
+  - name: nftverse-workers
+    instanceType: t3.medium
+    minSize: 2
+    maxSize: 10
+    desiredCapacity: 3
+    volumeSize: 50
+    volumeType: gp3
+    amiFamily: AmazonLinux2
+    ssh:
+      allow: false
+    iam:
+      withAddonPolicies:
+        imageBuilder: true
+        autoScaler: true
+        ebs: true
+        efs: true
+        albIngress: true
+        cloudWatch: true
+    securityGroups:
+      withShared: true
+      withLocal: true
+    tags:
+      Environment: production
+      Project: nftverse
+      ManagedBy: eksctl
+    labels:
+      role: worker
+      environment: production
+    taints: []
+
+# Addons
+addons:
+  - name: vpc-cni
+    version: latest
+    resolveConflicts: overwrite
+  - name: coredns
+    version: latest
+    resolveConflicts: overwrite
+  - name: kube-proxy
+    version: latest
+    resolveConflicts: overwrite
+  - name: aws-ebs-csi-driver
+    version: latest
+    resolveConflicts: overwrite
+    wellKnownPolicies:
+      ebsCSIController: true
+
+# CloudWatch Logging
+cloudWatch:
+  clusterLogging:
+    enable: ["*"]
+    logRetentionInDays: 30
+
+# Fargate (Optional for serverless workloads)
+fargateProfiles:
+  - name: nftverse-fargate
+    selectors:
+    - namespace: nftverse
+      labels:
+        compute-type: fargate
+    - namespace: kube-system
+      labels:
+        compute-type: fargate
+
+# Git Repository Configuration
+gitops:
+  flux:
+    gitProvider: github
+    flags:
+      owner: your-github-username
+      repository: nftverse-gitops
+      branch: main
+      path: clusters/production

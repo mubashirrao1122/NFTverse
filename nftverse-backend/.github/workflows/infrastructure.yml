@@ -1,0 +1,140 @@
+name: Deploy Infrastructure
+
+on:
+  push:
+    branches: [ main ]
+    paths: 
+      - 'infra/**'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to deploy'
+        required: true
+        default: 'prod'
+        type: choice
+        options:
+        - prod
+        - staging
+      destroy:
+        description: 'Destroy infrastructure'
+        required: false
+        default: false
+        type: boolean
+
+env:
+  AWS_REGION: us-west-2
+  TERRAFORM_VERSION: 1.6.0
+
+jobs:
+  terraform:
+    name: Deploy CloudFront Infrastructure
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment || 'prod' }}
+    
+    defaults:
+      run:
+        working-directory: infra
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-region: ${{ env.AWS_REGION }}
+        
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@v3
+      with:
+        terraform_version: ${{ env.TERRAFORM_VERSION }}
+        
+    - name: Terraform Format Check
+      run: terraform fmt -check -recursive
+      
+    - name: Prepare Lambda function
+      run: |
+        zip -j rate_limit.zip rate_limit.js
+        
+    - name: Terraform Init
+      run: terraform init
+      
+    - name: Terraform Validate
+      run: terraform validate
+      
+    - name: Terraform Plan
+      run: |
+        terraform plan \
+          -var="environment=${{ github.event.inputs.environment || 'prod' }}" \
+          -var="aws_region=${{ env.AWS_REGION }}" \
+          -out=tfplan
+          
+    - name: Terraform Apply
+      if: github.event.inputs.destroy != 'true'
+      run: terraform apply -auto-approve tfplan
+      
+    - name: Terraform Destroy
+      if: github.event.inputs.destroy == 'true'
+      run: |
+        terraform destroy -auto-approve \
+          -var="environment=${{ github.event.inputs.environment || 'prod' }}" \
+          -var="aws_region=${{ env.AWS_REGION }}"
+          
+    - name: Save Terraform Outputs
+      if: github.event.inputs.destroy != 'true'
+      run: |
+        terraform output -json > terraform-outputs.json
+        
+    - name: Upload Terraform Outputs
+      if: github.event.inputs.destroy != 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: terraform-outputs
+        path: infra/terraform-outputs.json
+        
+    - name: Comment PR with Outputs
+      if: github.event_name == 'pull_request' && github.event.inputs.destroy != 'true'
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const fs = require('fs');
+          const outputs = JSON.parse(fs.readFileSync('infra/terraform-outputs.json', 'utf8'));
+          
+          const comment = `
+          ## 🚀 Infrastructure Deployment Results
+          
+          **CloudFront Distribution:** \`${outputs.cloudfront_distribution_id.value}\`
+          **API URL:** ${outputs.api_url.value}
+          **Assets URL:** ${outputs.assets_url.value}
+          **CloudFront URL:** https://${outputs.cloudfront_domain_name.value}
+          
+          ### Resources Created:
+          - ✅ CloudFront Distribution
+          - ✅ S3 Bucket for Assets
+          - ✅ SSL Certificate
+          - ✅ WAF Web ACL
+          - ✅ Lambda@Edge Function
+          - ✅ Route53 Records
+          `;
+          
+          github.rest.issues.createComment({
+            issue_number: context.issue.number,
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            body: comment
+          });
+          
+    - name: Notify Slack
+      if: always()
+      uses: 8398a7/action-slack@v3
+      with:
+        status: ${{ job.status }}
+        channel: '#deployments'
+        text: |
+          ${{ job.status == 'success' && '✅' || '❌' }} CloudFront Infrastructure ${{ github.event.inputs.destroy == 'true' && 'Destruction' || 'Deployment' }} ${{ job.status }}
+          Environment: ${{ github.event.inputs.environment || 'prod' }}
+          Commit: ${{ github.sha }}
+      env:
+        SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}

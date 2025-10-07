@@ -1,0 +1,79 @@
+[
+  {
+    "id": "nft-1",
+    "mint": "mint-address-1",
+    "name": "Cool Cat #001",
+    "description": "A unique digital cat with rare traits",
+    "image": "https://picsum.photos/400/400?random=1",
+    "collection": {
+      "id": "cool-cats",
+      "name": "Cool Cats",
+      "verified": true
+    },
+    "creator": {
+      "address": "creator-address-1",
+      "name": "Cat Creator",
+      "verified": true
+    },
+    "owner": {
+      "address": "owner-address-1",
+      "name": "Cat Owner"
+    },
+    "price": {
+      "amount": 2.5,
+      "currency": "SOL"
+    },
+    "lastSale": {
+      "amount": 2.0,
+      "currency": "SOL",
+      "date": "2024-01-15T10:30:00Z"
+    },
+    "rarity": {
+      "rank": 15,
+      "score": 95.2
+    },
+    "status": "listed",
+    "likes": 245,
+    "views": 1520,
+    "isLiked": false,
+    "attributes": [
+      { "trait_type": "Background", "value": "Blue Sky", "rarity": 12 },
+      { "trait_type": "Eyes", "value": "Golden", "rarity": 8 },
+      { "trait_type": "Hat", "value": "Crown", "rarity": 2 }
+    ]
+  },
+  {
+    "id": "nft-2",
+    "mint": "mint-address-2",
+    "name": "Space Dog #042",
+    "description": "An intergalactic canine explorer",
+    "image": "https://picsum.photos/400/400?random=2",
+    "collection": {
+      "id": "space-dogs",
+      "name": "Space Dogs",
+      "verified": true
+    },
+    "creator": {
+      "address": "creator-address-2",
+      "name": "Space Creator",
+      "verified": false
+    },
+    "owner": {
+      "address": "owner-address-2",
+      "name": "Space Owner"
+    },
+    "price": {
+      "amount": 1.8,
+      "currency": "SOL"
+    },
+    "status": "auction",
+    "likes": 89,
+    "views": 634,
+    "isLiked": true,
+    "attributes": [
+      { "trait_type": "Species", "value": "Golden Retriever", "rarity": 25 },
+      { "trait_type": "Suit", "value": "Astronaut", "rarity": 5 },
+      { "trait_type": "Planet", "value": "Mars", "rarity": 15 }
+    ]
+  }
+]

@@ -1,0 +1,30 @@
+[features]
+seeds = false
+skip-lint = false
+
+[programs.devnet]
+nftverse = "BYvbGrMdL8MBTUUqCsDu7gNfKagqHKGMoHG9dTsXG7EG"
+
+[registry]
+url = "https://api.apr.dev"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "yarn run ts-mocha -p ./tsconfig.json -t 1000000 tests/**/*.ts"
+
+[toolchain]
+
+[[test.genesis]]
+address = "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s"
+program = "metadata.so"
+
+[[test.genesis]]
+address = "cndy3Z4yapfJBmL3ShUp5exZKqR3z33thTzeNMm2gRZ"
+program = "mpl_candy_machine.so"
+
+[[test.genesis]]
+address = "BGUMAp9Gq7iTEuizy4pqaxsTyUCBK68MDfK752saRPUY"
+program = "mpl_candy_guard.so"

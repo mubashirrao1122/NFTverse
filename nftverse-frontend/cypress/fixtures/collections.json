@@ -1,0 +1,51 @@
+[
+  {
+    "symbol": "cool-cats",
+    "name": "Cool Cats",
+    "description": "A collection of 10,000 unique digital cats",
+    "image": "https://picsum.photos/400/400?random=cats",
+    "bannerImage": "https://picsum.photos/1200/400?random=cats-banner",
+    "verified": true,
+    "creator": {
+      "address": "cool-cats-creator",
+      "name": "Cool Cats Team",
+      "verified": true
+    },
+    "website": "https://coolcats.com",
+    "twitter": "https://twitter.com/coolcats",
+    "discord": "https://discord.gg/coolcats",
+    "stats": {
+      "totalVolume": 15420.5,
+      "floorPrice": 1.2,
+      "listedCount": 234,
+      "totalSupply": 10000,
+      "owners": 7820,
+      "averagePrice": 2.1,
+      "volume24h": 45.2,
+      "priceChange24h": 5.7
+    }
+  },
+  {
+    "symbol": "space-dogs",
+    "name": "Space Dogs",
+    "description": "Exploring the galaxy one woof at a time",
+    "image": "https://picsum.photos/400/400?random=dogs",
+    "bannerImage": "https://picsum.photos/1200/400?random=dogs-banner",
+    "verified": true,
+    "creator": {
+      "address": "space-dogs-creator",
+      "name": "Space Dogs Lab",
+      "verified": true
+    },
+    "stats": {
+      "totalVolume": 8920.3,
+      "floorPrice": 0.8,
+      "listedCount": 156,
+      "totalSupply": 5000,
+      "owners": 3200,
+      "averagePrice": 1.4,
+      "volume24h": 28.9,
+      "priceChange24h": -2.1
+    }
+  }
+]
